@@ -5,7 +5,7 @@ const { protect, restrictedTo } = require("../controllers/v1/authController");
 
 router
     .route('/')
-    .get(protect, getProductCategories)
+    .get(getProductCategories)
     .post(createProductCategory)
 
 router
