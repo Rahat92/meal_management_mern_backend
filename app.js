@@ -24,7 +24,7 @@ const mealYearMonthRouter = require("./routes/v2/yearMonthRoutes");
 const budgetRouter = require("./routes/v2/budgetRoutes");
 
 const allowedOrigins = [
-  "https://kikhaben.vercel.app",
+  "https://panahar.vercel.app",
   "http://localhost:3000"
 ];
 
