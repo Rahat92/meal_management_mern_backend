@@ -64,7 +64,7 @@ app.use("/api/v2/meal", mealRouter);
 app.use("/api/v2/advance-meal-sheet", advanceMealSheetRouter);
 app.use("/api/v2/meal-expense-details", mealExpenseRouter);
 app.use("/api/v2/border-meal", borderMealRouter);
-app.use("/api/v2/year-months",mealYearMonthRouter)
+app.use("/api/v2/year-months", mealYearMonthRouter)
 
 app.use("/api/v2/deposits", depositRouter);
 
