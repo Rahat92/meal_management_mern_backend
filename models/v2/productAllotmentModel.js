@@ -1,7 +1,20 @@
 const mongoose = require("mongoose");
 
+/**
+ * One budget line: how much a manager plans to spend on a product
+ * category during a specific MealMonth.
+ *
+ * A month's full budget = all allotments that share the same mealMonth.
+ */
 const ProductAllotmentSchema = new mongoose.Schema({
+    mealMonth: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "MealMonth",
+        required: true,
+        index: true
+    },
 
+    // Denormalized from MealMonth so "all budgets of a manager" stays a cheap query
     mealManager: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
@@ -16,28 +29,20 @@ const ProductAllotmentSchema = new mongoose.Schema({
         index: true
     },
 
-    mealMonth: {
-        type: Number,
-        required: true,
-        min: 1,
-        max: 12
-    },
-
     estimatedAmount: {
         type: Number,
-        required: true
+        required: true,
+        min: 0
     },
 
     note: {
-        type: String
+        type: String,
+        trim: true,
+        maxlength: 500
     }
-
 }, { timestamps: true });
 
-
-ProductAllotmentSchema.index(
-    { mealManager: 1, category: 1, year: 1, month: 1 },
-    { unique: true }
-);
+// One budget line per category per month
+ProductAllotmentSchema.index({ mealMonth: 1, category: 1 }, { unique: true });
 
 module.exports = mongoose.model("ProductAllotment", ProductAllotmentSchema);
