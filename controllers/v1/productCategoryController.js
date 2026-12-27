@@ -46,6 +46,7 @@ exports.getAProductCategory = async (req, res) => {
     res.status(500).json({ message: 'Error fetching product category', error: error.message });
   }
 };
+
 exports.createProductCategory = async (req, res) => {
   try {
     console.log(req.body)
