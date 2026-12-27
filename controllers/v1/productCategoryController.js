@@ -4,22 +4,46 @@ const ProductCategory = require('../../models/productCategoryModel');
 const MealsModel = require('../../models/mealModel');
 exports.getProductCategories = async (req, res) => {
   try {
-    const productCategories = await ProductCategory.find().populate('productTags');
-    res.status(200).json(productCategories);
+    const categories = await ProductCategory.find()
+      .populate('productTags')
+      .lean({ virtuals: false });
+
+    // Build the tree in memory: all levels, no extra queries
+    const map = new Map(
+      categories.map(c => [String(c._id), { ...c, children: [] }])
+    );
+    const tree = [];
+
+    for (const category of map.values()) {
+      if (category.parentId) {
+        map.get(String(category.parentId))?.children.push(category);
+      } else {
+        tree.push(category);
+      }
+    }
+
+    res.status(200).json(tree);
   } catch (error) {
-    res.status(500).json({ message: 'Error fetching product categories', error });
+    res.status(500).json({ message: 'Error fetching product categories', error: error.message });
   }
 };
+
 exports.getAProductCategory = async (req, res) => {
   try {
     const { id } = req.params;
-    const productCategory = await ProductCategory.findById(id).populate('productTags');
+    const productCategory = await ProductCategory.findById(id)
+      .populate('productTags', 'pa')
+      .populate({
+        path: 'children',
+        populate: { path: 'productTags' }
+      });
+
     if (!productCategory) {
       return res.status(404).json({ message: 'Product category not found' });
     }
     res.status(200).json(productCategory);
   } catch (error) {
-    res.status(500).json({ message: 'Error fetching product category', error });
+    res.status(500).json({ message: 'Error fetching product category', error: error.message });
   }
 };
 exports.createProductCategory = async (req, res) => {
@@ -38,8 +62,7 @@ exports.createProductCategory = async (req, res) => {
 exports.updateProductCategory = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name } = req.body;
-    const updatedCategory = await ProductCategory.findByIdAndUpdate(id, { name }, { new: true });
+    const updatedCategory = await ProductCategory.findByIdAndUpdate(id, req.body, { new: true });
     if (!updatedCategory) {
       return res.status(404).json({ message: 'Product category not found' });
     }
