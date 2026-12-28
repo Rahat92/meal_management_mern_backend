@@ -5,7 +5,7 @@ const router = express.Router();
 
 router
     .route('/')
-    .get(protect, restrictedTo('admin'), getAdminYearMonths)
+    .get(protect, getAdminYearMonths)
 
 const mealYearMonthRouter = router;
 module.exports = mealYearMonthRouter;
