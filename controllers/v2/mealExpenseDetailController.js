@@ -311,7 +311,7 @@ exports.getExpenseSummary = async (req, res) => {
             },
             {
               $lookup: {
-                from: "productstags",
+                from: "productcategories",
                 localField: "_id",
                 foreignField: "_id",
                 as: "tag"
@@ -436,7 +436,7 @@ exports.getExpenseSummary = async (req, res) => {
       },
       {
         $lookup: {
-          from: "productstags",
+          from: "productcategories",
           localField: "_id",
           foreignField: "_id",
           as: "tag"

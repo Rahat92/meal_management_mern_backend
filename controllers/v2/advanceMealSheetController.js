@@ -426,7 +426,7 @@ exports.getUserMonthlySheet = async (req, res) => {
                         { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
                         {
                             $lookup: {
-                                from: "productstags",
+                                from: "productcategories",
                                 localField: "tags",
                                 foreignField: "_id",
                                 as: "tags"
